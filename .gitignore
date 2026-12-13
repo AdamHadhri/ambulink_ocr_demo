@@ -1,0 +1,24 @@
+# Environment & Secrets
+.env
+.env.local
+*.pem
+*.key
+
+# Dependencies & Build Outputs
+node_modules/
+__pycache__/
+*.pyc
+venv/
+.venv/
+dist/
+build/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS & Editor Files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

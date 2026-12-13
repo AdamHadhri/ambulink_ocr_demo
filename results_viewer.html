@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ambulink OCR Results Viewer</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --good: #16a34a;
+      --warn: #d97706;
+      --bad: #dc2626;
+      --pill-bg: #eff6ff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: #0f172a;
+      color: #fff;
+      padding: 20px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    header p {
+      margin: 4px 0 0;
+      font-size: 0.875rem;
+      color: #cbd5e1;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button,
+    label.btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button.secondary,
+    label.btn.secondary {
+      background: #334155;
+    }
+
+    button:hover,
+    label.btn:hover {
+      opacity: 0.92;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    main {
+      max-width: 1180px;
+      margin: 24px auto;
+      padding: 0 20px 40px;
+    }
+
+    .paste-panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .paste-panel.open {
+      display: block;
+    }
+
+    .paste-panel textarea {
+      width: 100%;
+      min-height: 180px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.85rem;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      resize: vertical;
+      margin-bottom: 10px;
+    }
+
+    .error {
+      color: var(--bad);
+      font-size: 0.875rem;
+      margin-top: 8px;
+    }
+
+    .doc-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 24px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .doc-header {
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #f8fafc;
+    }
+
+    .doc-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 1.05rem;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      color: var(--accent);
+      border: 1px solid #bfdbfe;
+    }
+
+    .overall {
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .score-good { color: var(--good); background: #dcfce7; }
+    .score-warn { color: var(--warn); background: #fef3c7; }
+    .score-bad  { color: var(--bad);  background: #fee2e2; }
+
+    .doc-body {
+      display: grid;
+      grid-template-columns: minmax(260px, 380px) 1fr;
+      gap: 24px;
+      padding: 22px;
+    }
+
+    @media (max-width: 820px) {
+      .doc-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .preview-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #f8fafc;
+      align-self: start;
+    }
+
+    .preview-box img {
+      width: 100%;
+      display: block;
+    }
+
+    .preview-fallback {
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .section-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin: 0 0 10px;
+    }
+
+    table.fields {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+
+    table.fields th,
+    table.fields td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    table.fields th {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+      background: #f8fafc;
+    }
+
+    .field-value {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .field-value[dir="rtl"] {
+      text-align: right;
+      font-size: 1.1rem;
+    }
+
+    .bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 120px;
+    }
+
+    .bar {
+      flex: 1;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .bar-good { background: var(--good); }
+    .bar-warn { background: var(--warn); }
+    .bar-bad  { background: var(--bad); }
+
+    .pct {
+      font-size: 0.82rem;
+      font-weight: 600;
+      min-width: 50px;
+      text-align: right;
+    }
+
+    .raw-lines {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .raw-lines li {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.95rem;
+    }
+
+    .raw-lines li[dir="rtl"] {
+      text-align: right;
+      font-size: 1.05rem;
+    }
+
+    .null-val {
+      color: var(--bad);
+      font-style: italic;
+      font-weight: 500;
+    }
+
+    .summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .summary-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 20px;
+      min-width: 180px;
+      flex: 1;
+    }
+
+    .summary-card .label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .summary-card .value {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Ambulink OCR Results Viewer</h1>
+      <p>Proper RTL rendering for Arabic &amp; LTR rendering for French</p>
+    </div>
+    <div class="controls">
+      <label class="btn secondary" for="fileInput">Load JSON File</label>
+      <input type="file" id="fileInput" accept=".json,application/json" />
+      <button id="togglePaste">Paste JSON</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="paste-panel" id="pastePanel">
+      <div class="section-title">Paste OCR JSON Output</div>
+      <textarea id="jsonInput" placeholder="Paste your JSON array here..."></textarea>
+      <button id="renderPaste">Render JSON</button>
+      <div class="error" id="errorMsg"></div>
+    </section>
+
+    <section class="summary-bar" id="summaryBar"></section>
+    <section id="results"></section>
+  </main>
+
+  <script>
+    const DEFAULT_DATA = [
+      {
+        "document": "doc_french.jpg",
+        "language": "fr",
+        "raw_ocr_lines": [
+          "EXTRAIT DU REGISTRE NATIONAL DES ENTREPRISES",
+          "Dénomination Sociale : | AMBULANCES RAPIDES DU SAHEL SARL",
+          "Matricule Fiscal : | 1748920/A/M/000",
+          "Forme Juridique : | Société à Responsabilité Limitée (SARL)",
+          "Adresse du Siège : | 42 Avenue Habib Bourguiba, 4000 Sousse",
+          "Date de Création : | 14/03/2022"
+        ],
+        "extracted_data": {
+          "company_name": "AMBULANCES RAPIDES DU SAHEL SARL",
+          "tax_id": "1748920/A/M/000",
+          "address": "42 Avenue Habib Bourguiba, 4000 Sousse",
+          "confidence_scores": {
+            "company_name": 0.9998,
+            "tax_id": 0.9749,
+            "address": 0.9879
+          }
+        },
+        "accuracy_evaluation": {
+          "company_name": 100.0,
+          "tax_id": 100.0,
+          "address": 100.0,
+          "overall_accuracy_pct": 100.0
+        }
+      },
+      {
+        "document": "doc_arabic.jpg",
+        "language": "ar",
+        "raw_ocr_lines": [
+          "مضمون | من | السجل | الوطني | للمؤسسات",
+          "الإسم الإجتماعي | شركة ا | الإسعاف | السريع | ع بالساحل",
+          "المعرف الجباني | 1748920/A/M/000",
+          "الشكل القاتوني | شركة ذات مسؤولية محدودة",
+          "عنوان المقر |  شارع | الحبيب | بورق | قيبة، | ٥ سوسة",
+          "تاريخ التأسيس | 2022/03/14"
+        ],
+        "extracted_data": {
+          "company_name": "شركة ا الإسعاف السريع ع بالساحل",
+          "tax_id": "1748920/A/M/000",
+          "address": "شارع الحبيب بورق قيبة، ٥ سوسة",
+          "confidence_scores": {
+            "company_name": 0.9494,
+            "tax_id": 0.9947,
+            "address": 0.92
+          }
+        },
+        "accuracy_evaluation": {
+          "company_name": 93.1,
+          "tax_id": 100.0,
+          "address": 83.87,
+          "overall_accuracy_pct": 92.32
+        }
+      }
+    ];
+
+    const FIELD_LABELS = {
+      company_name: "Company Name",
+      tax_id: "Tax ID",
+      address: "Address"
+    };
+
+    function scoreClass(pct) {
+      if (pct >= 90) return "good";
+      if (pct >= 70) return "warn";
+      return "bad";
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function render(data) {
+      const summaryEl = document.getElementById("summaryBar");
+      const resultsEl = document.getElementById("results");
+
+      if (!Array.isArray(data) || data.length === 0) {
+        summaryEl.innerHTML = "";
+        resultsEl.innerHTML = `<p class="error">Expected a non-empty JSON array of document results.</p>`;
+        return;
+      }
+
+      const avgOverall =
+        data.reduce((sum, d) => sum + (d.accuracy_evaluation?.overall_accuracy_pct ?? 0), 0) /
+        data.length;
+
+      summaryEl.innerHTML = `
+        <div class="summary-card">
+          <div class="label">Documents</div>
+          <div class="value">${data.length}</div>
+        </div>
+        <div class="summary-card">
+          <div class="label">Average Overall Accuracy</div>
+          <div class="value" style="color: var(--${scoreClass(avgOverall)})">${avgOverall.toFixed(2)}%</div>
+        </div>
+      `;
+
+      resultsEl.innerHTML = data
+        .map((doc) => {
+          const isRtl = doc.language === "ar";
+          const overall = doc.accuracy_evaluation?.overall_accuracy_pct ?? 0;
+          const overallCls = scoreClass(overall);
+          const extracted = doc.extracted_data || {};
+          const conf = extracted.confidence_scores || {};
+          const acc = doc.accuracy_evaluation || {};
+
+          const rowsHtml = ["company_name", "tax_id", "address"]
+            .map((key) => {
+              const val = extracted[key];
+              const fieldDir = isRtl && key !== "tax_id" ? "rtl" : "ltr";
+              const fieldAcc = acc[key] ?? 0;
+              const fieldConf = conf[key] != null ? `${(conf[key] * 100).toFixed(1)}%` : "—";
+              const cls = scoreClass(fieldAcc);
+
+              return `
+                <tr>
+                  <td>${FIELD_LABELS[key]}</td>
+                  <td class="field-value" dir="${fieldDir}">
+                    ${val == null ? `<span class="null-val">null</span>` : escapeHtml(val)}
+                  </td>
+                  <td>${fieldConf}</td>
+                  <td>
+                    <div class="bar-wrap">
+                      <div class="bar">
+                        <div class="bar-fill bar-${cls}" style="width: ${Math.min(100, Math.max(0, fieldAcc))}%"></div>
+                      </div>
+                      <span class="pct">${fieldAcc.toFixed(1)}%</span>
+                    </div>
+                  </td>
+                </tr>
+              `;
+            })
+            .join("");
+
+          const rawHtml = (doc.raw_ocr_lines || [])
+            .map(
+              (line) => `<li dir="${isRtl ? "rtl" : "ltr"}">${escapeHtml(line)}</li>`
+            )
+            .join("");
+
+          const docName = escapeHtml(doc.document || "unknown");
+
+          return `
+            <article class="doc-card">
+              <div class="doc-header">
+                <div class="doc-title">
+                  <span>${docName}</span>
+                  <span class="badge">${escapeHtml(doc.language || "?")} · ${isRtl ? "RTL" : "LTR"}</span>
+                </div>
+                <div class="overall score-${overallCls}">
+                  Overall: ${overall.toFixed(2)}%
+                </div>
+              </div>
+              <div class="doc-body">
+                <div class="preview-box">
+                  <img src="${docName}" alt="${docName}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+                  <div class="preview-fallback" style="display:none;">
+                    Image preview unavailable (${docName}).<br />
+                    Keep this HTML file in the same folder as the images.
+                  </div>
+                </div>
+                <div>
+                  <h2 class="section-title">Extracted Fields</h2>
+                  <table class="fields">
+                    <thead>
+                      <tr>
+                        <th>Field</th>
+                        <th>Value</th>
+                        <th>Confidence</th>
+                        <th>Accuracy</th>
+                      </tr>
+                    </thead>
+                    <tbody>${rowsHtml}</tbody>
+                  </table>
+                  <h2 class="section-title">Raw OCR Lines (Row-Grouped)</h2>
+                  <ul class="raw-lines">${rawHtml}</ul>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    const pastePanel = document.getElementById("pastePanel");
+    const jsonInput = document.getElementById("jsonInput");
+    const errorMsg = document.getElementById("errorMsg");
+
+    document.getElementById("togglePaste").addEventListener("click", () => {
+      pastePanel.classList.toggle("open");
+      if (pastePanel.classList.contains("open") && !jsonInput.value.trim()) {
+        jsonInput.value = JSON.stringify(DEFAULT_DATA, null, 2);
+      }
+    });
+
+    document.getElementById("renderPaste").addEventListener("click", () => {
+      errorMsg.textContent = "";
+      try {
+        const parsed = JSON.parse(jsonInput.value);
+        render(parsed);
+      } catch (err) {
+        errorMsg.textContent = "Invalid JSON: " + err.message;
+      }
+    });
+
+    document.getElementById("fileInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          jsonInput.value = JSON.stringify(parsed, null, 2);
+          errorMsg.textContent = "";
+          render(parsed);
+        } catch (err) {
+          pastePanel.classList.add("open");
+          errorMsg.textContent = "Invalid JSON file: " + err.message;
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    });
+
+    render(DEFAULT_DATA);
+  </script>
+</body>
+</html>
