@@ -363,63 +363,63 @@
 
   <script>
     const DEFAULT_DATA = [
-      {
-        "document": "doc_french.jpg",
-        "language": "fr",
-        "raw_ocr_lines": [
-          "EXTRAIT DU REGISTRE NATIONAL DES ENTREPRISES",
-          "Dénomination Sociale : | AMBULANCES RAPIDES DU SAHEL SARL",
-          "Matricule Fiscal : | 1748920/A/M/000",
-          "Forme Juridique : | Société à Responsabilité Limitée (SARL)",
-          "Adresse du Siège : | 42 Avenue Habib Bourguiba, 4000 Sousse",
-          "Date de Création : | 14/03/2022"
-        ],
-        "extracted_data": {
-          "company_name": "AMBULANCES RAPIDES DU SAHEL SARL",
-          "tax_id": "1748920/A/M/000",
-          "address": "42 Avenue Habib Bourguiba, 4000 Sousse",
-          "confidence_scores": {
-            "company_name": 0.9998,
-            "tax_id": 0.9749,
-            "address": 0.9879
-          }
-        },
-        "accuracy_evaluation": {
-          "company_name": 100.0,
-          "tax_id": 100.0,
-          "address": 100.0,
-          "overall_accuracy_pct": 100.0
-        }
-      },
-      {
-        "document": "doc_arabic.jpg",
-        "language": "ar",
-        "raw_ocr_lines": [
-          "مضمون | من | السجل | الوطني | للمؤسسات",
-          "الإسم الإجتماعي | شركة ا | الإسعاف | السريع | ع بالساحل",
-          "المعرف الجباني | 1748920/A/M/000",
-          "الشكل القاتوني | شركة ذات مسؤولية محدودة",
-          "عنوان المقر |  شارع | الحبيب | بورق | قيبة، | ٥ سوسة",
-          "تاريخ التأسيس | 2022/03/14"
-        ],
-        "extracted_data": {
-          "company_name": "شركة ا الإسعاف السريع ع بالساحل",
-          "tax_id": "1748920/A/M/000",
-          "address": "شارع الحبيب بورق قيبة، ٥ سوسة",
-          "confidence_scores": {
-            "company_name": 0.9494,
-            "tax_id": 0.9947,
-            "address": 0.92
-          }
-        },
-        "accuracy_evaluation": {
-          "company_name": 93.1,
-          "tax_id": 100.0,
-          "address": 83.87,
-          "overall_accuracy_pct": 92.32
-        }
+  {
+    "document": "doc_french.jpg",
+    "language": "fr",
+    "raw_ocr_lines": [
+      "EXTRAIT DU REGISTRE NATIONAL DES ENTREPRISES",
+      "Dénomination Sociale : | AMBULANCES RAPIDES DU SAHEL SARL",
+      "Matricule Fiscal : | 1748920/A/M/000",
+      "Forme Juridique : | Société à Responsabilité Limitée (SARL)",
+      "Adresse du Siège : | 42 Avenue Habib Bourguiba, 4000 Sousse",
+      "Date de Création : | 14/03/2022"
+    ],
+    "extracted_data": {
+      "company_name": "AMBULANCES RAPIDES DU SAHEL SARL",
+      "tax_id": "1748920/A/M/000",
+      "address": "42 Avenue Habib Bourguiba, 4000 Sousse",
+      "confidence_scores": {
+        "company_name": 0.9998,
+        "tax_id": 0.9749,
+        "address": 0.9879
       }
-    ];
+    },
+    "accuracy_evaluation": {
+      "company_name": 100.0,
+      "tax_id": 100.0,
+      "address": 100.0,
+      "overall_accuracy_pct": 100.0
+    }
+  },
+  {
+    "document": "doc_arabic.jpg",
+    "language": "ar",
+    "raw_ocr_lines": [
+      "مضمون | من | السجل | الوطني | للمؤسسات",
+      "الإسم الإجتماعي | شركة  | الإسعاف | السريع | عبالساحل",
+      "المعرف الجباني | 1748920/A/M/000",
+      "الشكل القانوني | شركة ذات مسؤولية محدودة",
+      "عنوان المقر | ٢شارع | الحبيب | بورق | قيبة، | ٥٥ سوسة",
+      "تاريخ التأسيس | 2022/03/14"
+    ],
+    "extracted_data": {
+      "company_name": "شركة الإسعاف السريع بالساحل",
+      "tax_id": "1748920/A/M/000",
+      "address": "42 شارع الحبيب بورقيبة، سوسة 4000",
+      "confidence_scores": {
+        "company_name": 0.9248,
+        "tax_id": 0.9948,
+        "address": 0.9041
+      }
+    },
+    "accuracy_evaluation": {
+      "company_name": 100.0,
+      "tax_id": 100.0,
+      "address": 84.85,
+      "overall_accuracy_pct": 94.95
+    }
+  }
+];
 
     const FIELD_LABELS = {
       company_name: "Company Name",
